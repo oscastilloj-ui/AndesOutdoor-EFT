@@ -17,7 +17,7 @@ public class ConexionBD {
     //     MySQL  -> jdbc:mysql://<servidor>:<puerto>/<base_de_datos>
     //     Oracle -> jdbc:oracle:thin:@<servidor>:<puerto>/<servicio>
     // =====================================================================
-    private static final String URL = "jdbc:mysql://localhost:3306/andes_outdoor?useSSL=false&allowPublicKeyRetrieval=true&connectTimeout=3000";
+    private static final String URL = System.getenv().getOrDefault("ANDES_DB_URL", "jdbc:mysql://localhost:3306/andes_outdoor?useSSL=false&allowPublicKeyRetrieval=true&connectTimeout=3000");
     private static final String USUARIO = System.getenv("ANDES_DB_USER");
     private static final String CLAVE = System.getenv().getOrDefault("ANDES_DB_PASSWORD", "");
 

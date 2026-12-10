@@ -13,12 +13,12 @@ Aplicación de escritorio para gestionar el arriendo de equipos de camping y mon
 
 ## Cómo ejecutar
 
-Requiere JDK 21, Maven y MySQL.
+Requiere JDK 21 o compatible y MySQL. El proyecto incluye Maven Wrapper.
 
 1. Inicia MySQL. En XAMPP, inicia también Apache si vas a usar phpMyAdmin.
-2. Importa [el script MySQL](scripts/andesoutdoor_mysql.sql).
-3. Configura las variables de entorno `ANDES_DB_USER` y `ANDES_DB_PASSWORD` antes de iniciar Maven o NetBeans. La conexión predeterminada apunta a `localhost:3306/andes_outdoor`.
-4. Abre la carpeta del proyecto en NetBeans como proyecto Maven o ejecuta `mvn javafx:run` desde la carpeta que contiene el `pom.xml`.
+2. Importa [el script MySQL](scripts/andesoutdoor_mysql.sql) en una instalación de prueba. El script recrea la base de datos andes_outdoor.
+3. Configura las variables de entorno `ANDES_DB_USER` y `ANDES_DB_PASSWORD` antes de iniciar Maven o NetBeans. Usa ANDES_DB_URL para cambiar de servidor, puerto o base. La conexión predeterminada apunta a `localhost:3306/andes_outdoor`.
+4. Abre la carpeta del proyecto en NetBeans como proyecto Maven o ejecuta `mvnw.cmd javafx:run` desde la carpeta que contiene el `pom.xml`.
 
 ## Estructura
 
