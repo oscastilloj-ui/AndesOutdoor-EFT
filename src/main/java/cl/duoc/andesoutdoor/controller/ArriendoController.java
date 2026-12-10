@@ -18,9 +18,18 @@ import cl.duoc.andesoutdoor.repository.AndesRepository;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
-import java.util.Locale;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -34,6 +43,11 @@ public class ArriendoController {
     private final AndesRepository repositorio = new AndesRepository();
 
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
+
+    @FXML private VBox formulario;
+    @FXML private javafx.scene.layout.HBox contenido;
+    @FXML private Label lblFormulario;
+    private Stage ventanaFormulario;
 
     @FXML private ComboBox<String> cbTipo;
     @FXML private TextField txtCodigo;
@@ -95,8 +109,8 @@ public class ArriendoController {
                 new SimpleStringProperty(formatearCosto(c.getValue().calcularCostoTotal())));
         tabla.setPlaceholder(new Label("No hay arriendos registrados."));
 
+        contenido.getChildren().remove(formulario);
         limpiarFormulario();
-        cargarClientes();
         cargarTabla();
     }
 
@@ -120,12 +134,12 @@ public class ArriendoController {
             if (arriendoEnEdicion == null) {
                 repositorio.registrar(arriendo);
                 cargarTabla();
-                limpiarFormulario();
+                ventanaFormulario.close();
                 mostrarExito(describir(arriendo) + " registrado correctamente. Estado inicial: Reservado.");
             } else {
                 repositorio.actualizar(arriendo);
                 cargarTabla();
-                limpiarFormulario();
+                ventanaFormulario.close();
                 mostrarExito(describir(arriendo) + " actualizado correctamente.");
             }
         } catch (PersistenciaException | ReglaNegocioException e) {
@@ -161,6 +175,7 @@ public class ArriendoController {
         }
         btnRegistrar.setText("Guardar cambios");
         btnCancelar.setDisable(false);
+        abrirFormulario("Editar arriendo");
         txtMarca.requestFocus();
         mostrarInfo("Editando " + describir(seleccionado) + ". El código y el tipo no se pueden modificar; "
                 + "el estado cambia solo con Avanzar estado.");
@@ -168,8 +183,67 @@ public class ArriendoController {
 
     @FXML
     private void onCancelar() {
+        ventanaFormulario.close();
+    }
+
+    @FXML
+    private void onNuevo() {
         limpiarFormulario();
-        mostrarInfo("Edición cancelada.");
+        abrirFormulario("Registrar arriendo");
+    }
+
+    private void abrirFormulario(String titulo) {
+        cargarClientes();
+        lblFormulario.setText("");
+        ventanaFormulario = new Stage();
+        ventanaFormulario.initOwner(tabla.getScene().getWindow());
+        ventanaFormulario.initModality(Modality.WINDOW_MODAL);
+        ventanaFormulario.setTitle(titulo);
+        StackPane contenedor = new StackPane(formulario);
+        contenedor.setPadding(new Insets(18));
+        Scene escena = new Scene(contenedor, 490, 640);
+        escena.getStylesheets().addAll(tabla.getScene().getStylesheets());
+        ventanaFormulario.setScene(escena);
+        ventanaFormulario.setOnHidden(evento -> {
+            contenedor.getChildren().clear();
+            limpiarFormulario();
+        });
+        ventanaFormulario.show();
+    }
+
+    @FXML
+    private void onNuevoCliente() {
+        Dialog<ButtonType> dialogo = new Dialog<>();
+        dialogo.initOwner(ventanaFormulario);
+        dialogo.setTitle("Registrar cliente");
+        dialogo.getDialogPane().getStylesheets().addAll(ventanaFormulario.getScene().getStylesheets());
+        ButtonType guardar = new ButtonType("Registrar", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        dialogo.getDialogPane().getButtonTypes().addAll(guardar, ButtonType.CANCEL);
+        TextField rut = new TextField();
+        TextField nombre = new TextField();
+        TextField telefono = new TextField();
+        Label aviso = new Label();
+        aviso.setWrapText(true);
+        GridPane campos = new GridPane();
+        campos.setHgap(10);
+        campos.setVgap(8);
+        campos.addRow(0, new Label("RUT"), rut);
+        campos.addRow(1, new Label("Nombre completo"), nombre);
+        campos.addRow(2, new Label("Teléfono"), telefono);
+        campos.add(aviso, 0, 3, 2, 1);
+        dialogo.getDialogPane().setContent(campos);
+        dialogo.getDialogPane().lookupButton(guardar).addEventFilter(javafx.event.ActionEvent.ACTION, evento -> {
+            try {
+                Cliente cliente = new Cliente(rut.getText(), nombre.getText(), telefono.getText());
+                repositorio.registrar(cliente);
+                cargarClientes();
+                cbCliente.setValue(cliente);
+            } catch (IllegalArgumentException | PersistenciaException ex) {
+                aviso.setText(ex.getMessage());
+                evento.consume();
+            }
+        });
+        dialogo.showAndWait();
     }
 
     @FXML
@@ -179,11 +253,16 @@ public class ArriendoController {
             mostrarError("Selecciona un arriendo de la tabla para eliminar.");
             return;
         }
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
+                "¿Eliminar el arriendo " + seleccionado.getCodigo() + "?", ButtonType.CANCEL, ButtonType.OK);
+        confirmacion.initOwner(tabla.getScene().getWindow());
+        confirmacion.getDialogPane().getStylesheets().addAll(tabla.getScene().getStylesheets());
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
         try {
             repositorio.eliminarArriendo(seleccionado.getCodigo());
-            if (arriendoEnEdicion != null && arriendoEnEdicion.getCodigo().equals(seleccionado.getCodigo())) {
-                limpiarFormulario();
-            }
             cargarTabla();
             mostrarExito(describir(seleccionado) + " eliminado correctamente.");
         } catch (PersistenciaException e) {
@@ -239,7 +318,8 @@ public class ArriendoController {
             ventana.setTitle("Seleccionar cliente");
             ventana.initOwner(cbCliente.getScene().getWindow());
             ventana.initModality(javafx.stage.Modality.WINDOW_MODAL);
-            ventana.setScene(new javafx.scene.Scene(cargador.load()));
+            ventana.setScene(new Scene(cargador.load()));
+            ventana.getScene().getStylesheets().addAll(tabla.getScene().getStylesheets());
             SeleccionarClienteController selector = cargador.getController();
             selector.cargar(repositorio.listarClientes(), cbCliente.getValue());
             ventana.showAndWait();
@@ -329,7 +409,7 @@ public class ArriendoController {
         txtQuemadores.clear();
         cbCombustible.setValue(null);
         btnRegistrar.setText("Registrar");
-        btnCancelar.setDisable(true);
+        btnCancelar.setDisable(false);
         actualizarCamposPorTipo();
         tabla.getSelectionModel().clearSelection();
     }
@@ -358,5 +438,9 @@ public class ArriendoController {
         lblMensaje.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + fondo
                 + "; -fx-border-color: " + borde + "; -fx-text-fill: " + texto + ";");
         lblMensaje.setText(mensaje);
+        if (ventanaFormulario != null && ventanaFormulario.isShowing()) {
+            lblFormulario.setStyle(lblMensaje.getStyle());
+            lblFormulario.setText(mensaje);
+        }
     }
 }

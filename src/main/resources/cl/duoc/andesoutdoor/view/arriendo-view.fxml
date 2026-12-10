@@ -23,10 +23,10 @@
     <Label text="Andes Outdoor — Arriendo de equipos de camping y montaña"
            style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
 
-    <HBox spacing="16" VBox.vgrow="ALWAYS">
+    <HBox fx:id="contenido" spacing="16" VBox.vgrow="ALWAYS">
 
         <!-- Formulario -->
-        <VBox spacing="8" prefWidth="330" minWidth="330">
+        <VBox fx:id="formulario" spacing="8" prefWidth="410">
             <Label text="Datos del arriendo" style="-fx-font-weight: bold;"/>
             <GridPane hgap="10" vgap="8">
                 <columnConstraints>
@@ -92,11 +92,15 @@
                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
             </GridPane>
 
-            <Separator/>
+            <Label fx:id="lblFormulario" maxWidth="Infinity" wrapText="true"/>
+            <HBox spacing="8">
+                <Button text="Elegir cliente" onAction="#onSeleccionarCliente"/>
+                <Button text="Nuevo cliente" onAction="#onNuevoCliente"/>
+            </HBox>
             <HBox spacing="8">
                 <Button fx:id="btnRegistrar" text="Registrar" defaultButton="true"
                         prefWidth="130" onAction="#onRegistrar"/>
-                <Button fx:id="btnCancelar" text="Cancelar edición" onAction="#onCancelar"/>
+                <Button fx:id="btnCancelar" text="Cancelar" cancelButton="true" onAction="#onCancelar"/>
             </HBox>
         </VBox>
 
@@ -116,7 +120,7 @@
                 </columns>
             </TableView>
             <HBox spacing="8">
-                <Button text="Elegir cliente" onAction="#onSeleccionarCliente"/>
+                <Button text="Nuevo arriendo" onAction="#onNuevo"/>
                 <Button text="Editar" onAction="#onEditar"/>
                 <Button text="Eliminar" onAction="#onEliminar"/>
                 <Button text="Avanzar estado" onAction="#onAvanzarEstado"/>

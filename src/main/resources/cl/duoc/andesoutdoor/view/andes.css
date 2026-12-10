@@ -1,0 +1,20 @@
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-base: #eef3ed;
+    -fx-background: #f6f8f4;
+    -fx-accent: #2f6a55;
+    -fx-focus-color: #2f6a55;
+}
+.button, .combo-box {
+    -fx-background-radius: 5;
+}
+.button:default {
+    -fx-background-color: #2f6a55;
+    -fx-text-fill: white;
+}
+.table-view {
+    -fx-border-color: #bdcbbf;
+}
+.column-header {
+    -fx-background-color: #dce9dd;
+}
