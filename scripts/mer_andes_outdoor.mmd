@@ -1,0 +1,32 @@
+erDiagram
+    CLIENTE ||--o{ ARRIENDO : contrata
+    TIPO_EQUIPO ||--o{ ARRIENDO : clasifica
+    ESTADO_ARRIENDO ||--o{ ARRIENDO : indica
+    CLIENTE {
+        VARCHAR rut PK
+        VARCHAR nombre_completo
+        CHAR telefono
+    }
+    TIPO_EQUIPO {
+        INT id_tipo PK
+        VARCHAR descripcion UK
+    }
+    ESTADO_ARRIENDO {
+        INT id_estado PK
+        VARCHAR descripcion UK
+    }
+    ARRIENDO {
+        CHAR codigo PK
+        INT id_tipo FK
+        VARCHAR marca
+        VARCHAR modelo
+        INT dias
+        VARCHAR rut_cliente FK
+        INT id_estado FK
+        INT capacidad_personas
+        VARCHAR temporada
+        INT temperatura_confort
+        VARCHAR relleno
+        INT cantidad_quemadores
+        VARCHAR combustible
+    }

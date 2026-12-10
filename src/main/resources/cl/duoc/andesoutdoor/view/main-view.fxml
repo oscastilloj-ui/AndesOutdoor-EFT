@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.VBox?>
+
+<TabPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         tabClosingPolicy="UNAVAILABLE" prefWidth="1120" prefHeight="640">
+    <tabs>
+        <Tab text="Arriendos">
+            <content>
+                <fx:include source="arriendo-view.fxml"/>
+            </content>
+        </Tab>
+        <Tab text="Clientes">
+            <content>
+                <fx:include source="cliente-view.fxml"/>
+            </content>
+        </Tab>
+    </tabs>
+</TabPane>
